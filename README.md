@@ -42,3 +42,12 @@ npm.cmd --prefix frontend ci
 ```
 
 Open [Finances in your browser](http://127.0.0.1:5173).
+
+## Project layout
+
+- `frontend/` has the SvelteKit interface and browser tests.
+- `backend/` has the FastAPI server, SQLite models, migrations, and Python tests.
+- `desktop/` has the Windows app launcher code and packaging configuration.
+- `scripts/` has tools for running and building the app.
+- `docs/` has the screenshots and an example environment file.
+- `.github/workflows/` tells GitHub how to build and publish the Windows ZIP when a version tag is pushed.
