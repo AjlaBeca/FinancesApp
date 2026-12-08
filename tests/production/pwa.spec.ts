@@ -1,0 +1,30 @@
+import { test, expect } from '@playwright/test';
+
+test('production API proxy, PWA assets, offline fallback, and reconnect', async ({ page, context, request }) => {
+  const errors: string[] = [];
+  page.on('pageerror', e=>errors.push(e.message));
+  await page.goto('/');
+  await expect(page.getByText('All up to date')).toBeVisible();
+  await expect(page.locator('a.brand')).toHaveText('Finances.');
+  await expect(page).toHaveTitle('Overview · Finances');
+  expect((await request.get('/api/health')).status()).toBe(200);
+  const backup = await request.get('/api/export/json');
+  expect(backup.headers()['content-disposition']).toMatch(/filename="finances-.*\.json"/);
+  const manifest=await (await request.get('/manifest.webmanifest')).json();
+  expect(manifest.short_name).toBe('Finances');
+  expect(manifest.display).toBe('standalone');
+  for(const icon of manifest.icons) expect((await request.get(icon.src)).status()).toBe(200);
+  await page.evaluate(()=>navigator.serviceWorker.ready);
+  await page.reload();
+  await expect(page.getByText('All up to date')).toBeVisible();
+  const cachedApi=await page.evaluate(async()=>{const keys=await caches.keys();const urls=await Promise.all(keys.map(async key=>(await (await caches.open(key)).keys()).map(r=>r.url)));return urls.flat().filter(url=>new URL(url).pathname.startsWith('/api'));});
+  expect(cachedApi).toEqual([]);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole('heading',{name:'A moment to reconnect.'})).toBeVisible();
+  await expect(page).toHaveTitle('Offline · Finances');
+  await context.setOffline(false);
+  await page.getByRole('link',{name:'Try again'}).click();
+  await expect(page.getByText('All up to date')).toBeVisible();
+  expect(errors).toEqual([]);
+});
