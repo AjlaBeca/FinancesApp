@@ -76,17 +76,6 @@ node scripts/capture-screenshots.mjs
 
 The capture script starts the built app on a temporary local port, creates a disposable SQLite database, and writes PNGs to `docs/screenshots/`.
 
-### Build a Windows release
-
-From a Windows x64 development setup with x64 Python:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r scripts\desktop-requirements.txt
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-desktop.ps1 -Python .venv\Scripts\python.exe
-```
-
-The ZIP and SHA‑256 checksum are written to `dist/`. The GitHub Actions workflow can build a downloadable artifact on demand. Pushing a version tag matching `package.json`, such as `v1.0.0`, publishes the ZIP and checksum to GitHub Releases.
-
 ### Checks
 
 ```powershell
