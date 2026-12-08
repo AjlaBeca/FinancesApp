@@ -1,7 +1,8 @@
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_data_files
 
-root = Path(SPECPATH)
+root = Path(SPECPATH).parent
+frontend = root / 'frontend'
 migrations = root / 'backend/migrations'
 migration_files = [
     (str(file), str(file.parent.relative_to(migrations.parent)))
@@ -11,9 +12,9 @@ analysis = Analysis(
     [str(root / 'launch.pyw')],
     pathex=[str(root / 'backend')],
     datas=[
-        (str(root / 'desktop-build'), 'desktop-build'),
+        (str(frontend / 'desktop-build'), 'frontend/desktop-build'),
         (str(root / 'backend/alembic.ini'), '.'),
-        (str(root / 'static/together.ico'), 'static'),
+        (str(frontend / 'static/together.ico'), 'frontend/static'),
         *migration_files,
         *collect_data_files('webview'),
     ],
@@ -25,6 +26,6 @@ analysis = Analysis(
 pyz = PYZ(analysis.pure)
 exe = EXE(
     pyz, analysis.scripts, [], exclude_binaries=True, name='Finances',
-    console=False, icon=str(root / 'static/together.ico'), upx=False,
+    console=False, icon=str(frontend / 'static/together.ico'), upx=False,
 )
 release = COLLECT(exe, analysis.binaries, analysis.datas, name='Finances', upx=False)

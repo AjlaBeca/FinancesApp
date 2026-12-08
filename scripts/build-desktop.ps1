@@ -6,13 +6,13 @@ try {
     & $Python -c "import platform, struct, sys; sys.exit(platform.system() != 'Windows' or platform.machine() not in ('AMD64', 'x86_64') or struct.calcsize('P') != 8)"
     if ($LASTEXITCODE) { throw 'Finances releases require x64 Windows and x64 Python.' }
 
-    npm.cmd run build
+    npm.cmd --prefix frontend run build
     if ($LASTEXITCODE) { throw 'The frontend build failed.' }
 
-    & $Python -m PyInstaller --noconfirm --distpath dist/bundle --workpath dist/work desktop.spec
+    & $Python -m PyInstaller --noconfirm --distpath dist/bundle --workpath dist/work desktop/desktop.spec
     if ($LASTEXITCODE) { throw 'PyInstaller failed.' }
 
-    $version = (Get-Content -Raw package.json | ConvertFrom-Json).version
+    $version = (Get-Content -Raw frontend/package.json | ConvertFrom-Json).version
     $archive = Join-Path (Resolve-Path dist).Path "Finances-$version-windows-x64.zip"
     $bundle = (Resolve-Path dist/bundle/Finances).Path
     & $Python -m zipfile -c $archive $bundle

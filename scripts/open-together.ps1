@@ -81,12 +81,12 @@ try {
             & $python -m pip install -r backend/requirements.txt
             if ($LASTEXITCODE -ne 0) { throw 'Python dependency installation failed. Check desktop-launcher.log.' }
         }
-        if (-not (Test-Path 'node_modules/vite/bin/vite.js')) {
-            & $npm.Source ci
+        if (-not (Test-Path 'frontend/node_modules/vite/bin/vite.js')) {
+            & $npm.Source --prefix frontend ci
             if ($LASTEXITCODE -ne 0) { throw 'Frontend dependency installation failed. Check desktop-launcher.log.' }
         }
-        if (-not (Test-Path -LiteralPath (Join-Path $projectRoot 'build/index.js'))) {
-            & $npm.Source run build
+        if (-not (Test-Path -LiteralPath (Join-Path $projectRoot 'frontend/build/index.js'))) {
+            & $npm.Source --prefix frontend run build
             if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed. Check desktop-launcher.log.' }
         }
         $runner = Start-Process -FilePath $python -ArgumentList "-u scripts/dev.py --production --port $Port --api-port $ApiPort" -WorkingDirectory $projectRoot -WindowStyle Hidden -RedirectStandardOutput (Join-Path $logDirectory 'desktop-server.log') -RedirectStandardError (Join-Path $logDirectory 'desktop-server-error.log') -PassThru

@@ -31,14 +31,17 @@ __pycache__/
 .coverage
 node_modules/
 .svelte-kit/
-/build/
-/desktop-build/
+build/
+desktop-build/
 /dist/
 
+# Icon used by shortcuts created before the frontend moved
+/static/together.ico
+
 # Browser tests and local tooling
-/test-results/
-/playwright-report/
-/playwright/.cache/
+test-results/
+playwright-report/
+playwright/.cache/
 .vscode/
 .idea/
 .DS_Store

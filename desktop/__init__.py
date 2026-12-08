@@ -5,8 +5,9 @@ import socket
 import sys
 import threading
 
-ROOT = Path(__file__).resolve().parent
-ASSETS = ROOT / 'desktop-build'
+ROOT = Path(__file__).resolve().parents[1]
+FRONTEND = ROOT / 'frontend'
+ASSETS = FRONTEND / 'desktop-build'
 FROZEN = getattr(sys, 'frozen', False)
 
 
@@ -31,7 +32,7 @@ def create_desktop_app():
             return response
 
     if not (ASSETS / 'index.html').is_file():
-        raise RuntimeError('The desktop interface is missing. Run npm.cmd run build once.')
+        raise RuntimeError('The desktop interface is missing. Run npm.cmd --prefix frontend run build once.')
     if not any(getattr(route, 'name', '') == 'desktop-interface' for route in app.routes):
         app.mount('/', DesktopStaticFiles(directory=ASSETS, html=True), name='desktop-interface')
     return app
@@ -43,7 +44,7 @@ class FinancesService:
             os.environ.pop(name, None)
         sys.path.insert(0, str(ROOT / 'backend'))
         import uvicorn
-        from desktop_host import wait_ready
+        from .host import wait_ready
         app = create_desktop_app()
         self.socket = socket.socket()
         self.socket.bind(('127.0.0.1', port))
@@ -77,13 +78,13 @@ class FinancesService:
 
 
 def main():
-    from desktop_host import run_desktop
+    from .host import run_desktop
     data = desktop_data_dir()
     if FROZEN:
         data.mkdir(parents=True, exist_ok=True)
         os.environ.setdefault('DATABASE_URL', f'sqlite:///{(data / "household.db").as_posix()}')
     os.chdir(ROOT)
-    return run_desktop('Finances', data, ROOT / 'static/together.ico', FinancesService,
+    return run_desktop('Finances', data, FRONTEND / 'static/together.ico', FinancesService,
                        8051 if FROZEN else 8050,
                        "document.querySelector('.sync-status')?.textContent.includes('All up to date') && "
                        "({title:document.title,heading:document.querySelector('main h1')?.textContent})")

@@ -16,7 +16,7 @@ def test_chrome_disconnect_without_beacon(tmp_path):
     chrome = Path(os.environ.get('PROGRAMFILES', 'C:/Program Files')) / 'Google/Chrome/Application/chrome.exe'
     if not chrome.exists():
         pytest.skip('Chrome is not installed')
-    source = (Path(__file__).resolve().parents[2] / 'static/browser-lifetime.js').read_bytes()
+    source = (Path(__file__).resolve().parents[2] / 'frontend/static/browser-lifetime.js').read_bytes()
     with BrowserLifetime(grace=1) as lifetime:
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self):

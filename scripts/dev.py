@@ -10,6 +10,7 @@ import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
+FRONTEND = ROOT / 'frontend'
 
 
 def stop(process):
@@ -42,10 +43,10 @@ def main():
             if connection.connect_ex(('127.0.0.1', port)) == 0:
                 print(f'Port {port} is already in use. Stop the existing server with Ctrl+C first.', flush=True)
                 return 1
-    if args.production and not (ROOT / 'build/index.js').is_file():
-        raise RuntimeError('Run npm.cmd run build first.')
-    if not args.production and not (ROOT / 'node_modules/vite/bin/vite.js').is_file():
-        raise RuntimeError('Frontend dependencies are missing. Run npm.cmd ci first.')
+    if args.production and not (FRONTEND / 'build/index.js').is_file():
+        raise RuntimeError('Run npm.cmd --prefix frontend run build first.')
+    if not args.production and not (FRONTEND / 'node_modules/vite/bin/vite.js').is_file():
+        raise RuntimeError('Frontend dependencies are missing. Run npm.cmd --prefix frontend ci first.')
     node = shutil.which('node')
     if not node:
         raise RuntimeError('Node.js is missing from PATH.')
@@ -69,10 +70,10 @@ def main():
         environment['BACKEND_URL'] = f'http://127.0.0.1:{args.api_port}'
         if args.production:
             environment.update(HOST='127.0.0.1', PORT=str(frontend_port), ORIGIN=f'http://127.0.0.1:{frontend_port}')
-            frontend = subprocess.Popen([node, str(ROOT / 'build/index.js')], env=environment, **options)
+            frontend = subprocess.Popen([node, str(FRONTEND / 'build/index.js')], cwd=FRONTEND, env=environment, **options)
         else:
-            frontend = subprocess.Popen([node, str(ROOT / 'node_modules/vite/bin/vite.js'),
-                                         '--host', '127.0.0.1', '--port', str(frontend_port), '--strictPort'], env=environment, **options)
+            frontend = subprocess.Popen([node, str(FRONTEND / 'node_modules/vite/bin/vite.js'),
+                                         '--host', '127.0.0.1', '--port', str(frontend_port), '--strictPort'], cwd=FRONTEND, env=environment, **options)
         processes.append(frontend)
         # Start both independent servers together; only report ready after the API
         # has completed migrations and the frontend is still running.

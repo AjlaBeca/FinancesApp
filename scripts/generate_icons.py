@@ -21,4 +21,4 @@ def png(size):
     return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('!2I5B',size,size,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(raw,9))+chunk(b'IEND',b'')
 
 for size in (192,512):
-    (Path(__file__).resolve().parents[1]/'static'/f'icon-{size}.png').write_bytes(png(size))
+    (Path(__file__).resolve().parents[1]/'frontend'/'static'/f'icon-{size}.png').write_bytes(png(size))
